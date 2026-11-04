@@ -1,0 +1,26 @@
+# ===== 构建产物（体积巨大，不入库）=====
+output/
+
+# ===== Python 虚拟环境 =====
+venv-cpu/
+venv-gpu/
+venv/
+.venv*/
+
+# ===== Python 缓存 =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# ===== 临时文件 =====
+.tmp/
+*.log
+
+# ===== 本地缓存 =====
+.deepseekocr_cache/
+
+# ===== IDE / 系统 =====
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
