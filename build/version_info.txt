@@ -1,8 +1,8 @@
 # UTF-8
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(2, 0, 1, 0),
-    prodvers=(2, 0, 1, 0),
+    filevers=(2, 0, 2, 0),
+    prodvers=(2, 0, 2, 0),
     mask=0x3f,
     flags=0x0,
     OS=0x40004,
@@ -18,12 +18,12 @@ VSVersionInfo(
           [
             StringStruct('CompanyName', 'DeepSeek OCR'),
             StringStruct('FileDescription', 'DeepSeek OCR - Searchable PDF'),
-            StringStruct('FileVersion', '2.0.1.0'),
+            StringStruct('FileVersion', '2.0.2.0'),
             StringStruct('InternalName', 'DeepSeekOCR'),
             StringStruct('LegalCopyright', 'DeepSeek OCR'),
             StringStruct('OriginalFilename', 'DeepSeekOCR.exe'),
             StringStruct('ProductName', 'DeepSeek OCR'),
-            StringStruct('ProductVersion', '2.0.1.0')
+            StringStruct('ProductVersion', '2.0.2.0')
           ]
         )
       ]

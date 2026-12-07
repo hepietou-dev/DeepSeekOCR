@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 DeepSeek + PaddleOCR + PyMuPDF
-Searchable PDF OCR v2.0.1
+Searchable PDF OCR v2.0.2
 
 在原 v7.1（CPU 版，运行良好）基础上扩展而来，新增：
   1. 支持 CPU 与 NVIDIA GPU（官方 cu129 单包覆盖 20/30/40/50 系，sm_75/80/86/89/120）；
@@ -1311,7 +1311,7 @@ def _verify_text_layer(output_path: Path, start: int, end: int) -> tuple[int, in
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="PaddleOCR + optional DeepSeek + PyMuPDF searchable PDF OCR v2.0.1"
+        description="PaddleOCR + optional DeepSeek + PyMuPDF searchable PDF OCR v2.0.2"
     )
     parser.add_argument("input_pdf", nargs="?", help="输入 PDF")
     parser.add_argument("output_pdf", nargs="?", help="输出 PDF")
@@ -1432,7 +1432,7 @@ def main() -> int:
 
     print("=" * 54)
     print(" DeepSeek + PaddleOCR + PyMuPDF")
-    print(" Searchable PDF OCR v2.0.1")
+    print(" Searchable PDF OCR v2.0.2")
     print("=" * 54)
     print(f"输入：{input_path}")
     print(f"输出：{output_path}")
@@ -1623,20 +1623,105 @@ def main() -> int:
             f" total={total_usage['total_tokens']}"
         )
 
+    def dump_ocr_results(
+        txt_target: Path,
+        json_target: Path,
+        inserted_chars: int,
+        compressed_images: int,
+    ) -> None:
+        txt_parts: list[str] = []
+        for page_no in range(args.start, end_page + 1):
+            paras = pages_paragraphs.get(page_no, [])
+            paragraph_texts = []
+            for para in paras:
+                t = ""
+                for line in para:
+                    t = join_visual_lines(t, line.text)
+                if t:
+                    paragraph_texts.append(t)
+            txt_parts.append("\n\n".join(paragraph_texts))
+
+        txt_target.write_text("\f".join(txt_parts), encoding="utf-8")
+
+        json_data = {
+            "version": "2.0.2",
+            "input": str(input_path),
+            "output": str(output_path),
+            "dpi": args.dpi,
+            "ocr_model": args.ocr,
+            "device": args.device,
+            "quality": quality.key,
+            "quality_label": quality.label,
+            "deepseek_mode": args.deepseek,
+            "deepseek_model": DEEPSEEK_MODEL if args.deepseek != "off" else None,
+            "deepseek_thinking": "disabled" if args.deepseek != "off" else None,
+            "deepseek_threshold": args.deepseek_threshold,
+            "remove_existing_ocr": args.remove_ocr,
+            "stats": {
+                "total_pages": total_pages,
+                "processed_pages": end_page - args.start + 1,
+                "ocr_lines": total_ocr_lines,
+                "ocr_chars": total_ocr_chars,
+                "inserted_chars": inserted_chars,
+                "compressed_pages": compressed_images,
+                "cleaned_pages": cleaned_pages,
+                "removed_invisible_ocr_blocks": removed_invisible_blocks,
+                "removed_all_text_blocks": removed_all_text_blocks,
+                "pages_with_remaining_existing_text": remaining_existing_text_pages,
+                "deepseek_batches": deepseek_batches,
+                "deepseek_modified_chars": deepseek_applied,
+                "deepseek_usage": total_usage,
+                "deepseek_errors": deepseek_errors,
+            },
+            "pages": [
+                {
+                    "page": p,
+                    "lines": [asdict(line) for line in pages_lines[p]],
+                    "paragraph_count": len(pages_paragraphs[p]),
+                }
+                for p in sorted(pages_lines)
+            ],
+            "page_meta": page_meta,
+        }
+
+        json_target.write_text(
+            json.dumps(json_data, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+
     print("\n================================================")
     print(f"正在写入 PDF 文字层（质量档位：{quality.label}）……")
     print("================================================")
 
     save_start = time.perf_counter()
-    inserted_chars_total, compressed_images = write_output(
-        doc,
-        output_path,
-        args.start,
-        end_page,
-        pages_paragraphs,
-        args.dpi,
-        quality,
-    )
+    try:
+        inserted_chars_total, compressed_images = write_output(
+            doc,
+            output_path,
+            args.start,
+            end_page,
+            pages_paragraphs,
+            args.dpi,
+            quality,
+        )
+    except Exception as exc:
+        doc.close()
+        print(f"错误：PDF 保存失败：{exc}", file=sys.stderr)
+        failed_suffix = ".failed.ocr.json"
+        failed_stem = output_path.stem[
+            : max(1, 255 - len(str(output_path.parent)) - 1 - len(failed_suffix))
+        ]
+        failed_txt = output_path.with_name(failed_stem + ".failed.txt")
+        failed_json = output_path.with_name(failed_stem + failed_suffix)
+        try:
+            dump_ocr_results(failed_txt, failed_json, 0, 0)
+        except Exception as dump_exc:
+            print(f"另外保存 OCR 结果也失败：{dump_exc}", file=sys.stderr)
+            return 4
+        print("已识别的文字与坐标已另存，识别成果没有丢失：", file=sys.stderr)
+        print(f"  TXT ：{failed_txt}", file=sys.stderr)
+        print(f"  JSON：{failed_json}", file=sys.stderr)
+        return 4
     doc.close()
     save_elapsed = time.perf_counter() - save_start
     print(f"PDF 保存完成：{save_elapsed:.1f}s")
@@ -1652,65 +1737,7 @@ def main() -> int:
     except Exception as exc:
         print(f"文字层验证失败：{exc}", file=sys.stderr)
 
-    txt_parts: list[str] = []
-    for page_no in range(args.start, end_page + 1):
-        paras = pages_paragraphs.get(page_no, [])
-        paragraph_texts = []
-        for para in paras:
-            t = ""
-            for line in para:
-                t = join_visual_lines(t, line.text)
-            if t:
-                paragraph_texts.append(t)
-        txt_parts.append("\n\n".join(paragraph_texts))
-
-    txt_path.write_text("\f".join(txt_parts), encoding="utf-8")
-
-    json_data = {
-        "version": "2.0.1",
-        "input": str(input_path),
-        "output": str(output_path),
-        "dpi": args.dpi,
-        "ocr_model": args.ocr,
-        "device": args.device,
-        "quality": quality.key,
-        "quality_label": quality.label,
-        "deepseek_mode": args.deepseek,
-        "deepseek_model": DEEPSEEK_MODEL if args.deepseek != "off" else None,
-        "deepseek_thinking": "disabled" if args.deepseek != "off" else None,
-        "deepseek_threshold": args.deepseek_threshold,
-        "remove_existing_ocr": args.remove_ocr,
-        "stats": {
-            "total_pages": total_pages,
-            "processed_pages": end_page - args.start + 1,
-            "ocr_lines": total_ocr_lines,
-            "ocr_chars": total_ocr_chars,
-            "inserted_chars": inserted_chars_total,
-            "compressed_pages": compressed_images,
-            "cleaned_pages": cleaned_pages,
-            "removed_invisible_ocr_blocks": removed_invisible_blocks,
-            "removed_all_text_blocks": removed_all_text_blocks,
-            "pages_with_remaining_existing_text": remaining_existing_text_pages,
-            "deepseek_batches": deepseek_batches,
-            "deepseek_modified_chars": deepseek_applied,
-            "deepseek_usage": total_usage,
-            "deepseek_errors": deepseek_errors,
-        },
-        "pages": [
-            {
-                "page": p,
-                "lines": [asdict(line) for line in pages_lines[p]],
-                "paragraph_count": len(pages_paragraphs[p]),
-            }
-            for p in sorted(pages_lines)
-        ],
-        "page_meta": page_meta,
-    }
-
-    json_path.write_text(
-        json.dumps(json_data, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
+    dump_ocr_results(txt_path, json_path, inserted_chars_total, compressed_images)
 
     print("\n================================================")
     print("OCR 完成")

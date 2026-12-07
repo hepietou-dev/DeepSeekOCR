@@ -2,11 +2,11 @@
 setlocal EnableExtensions
 
 rem ================================================================
-rem  DeepSeek OCR v2.0 - å…¨é‡æ„å»º
-rem  GUI + CPU å¼•æ“ + GPU å¼•æ“ï¼ˆcu129ï¼Œè¦†ç›– 20/30/40/50 ç³»ï¼‰+ Inno Setup
+rem  DeepSeek OCR v2.0 - È«Á¿¹¹½¨
+rem  GUI + CPU ÒıÇæ + GPU ÒıÇæ£¨cu129£¬¸²¸Ç 20/30/40/50 Ïµ£©+ Inno Setup
 rem ================================================================
 
-for %%I in ("%~dp0..") do set "ROOT=%%~fI"
+for %%I in ("%~dp0..") do set "ROOT=%%~fI\"
 cd /d "%ROOT%"
 
 set "CPU_PY=%ROOT%venv-cpu\Scripts\python.exe"
@@ -32,33 +32,33 @@ echo ================================================================
 echo.
 
 rem ================================================================
-echo [0/6] æ£€æŸ¥æ„å»ºç¯å¢ƒ...
+echo [0/6] ¼ì²é¹¹½¨»·¾³...
 rem ================================================================
 
 if not exist "%CPU_PY%" (
-    echo ERROR: ç¼ºå°‘ CPU ç¯å¢ƒï¼š%CPU_PY%
-    echo        è¯·å…ˆè¿è¡Œï¼špowershell -ExecutionPolicy Bypass -File "%ROOT%build\setup_venvs.ps1"
+    echo ERROR: È±ÉÙ CPU »·¾³£º%CPU_PY%
+    echo        ÇëÏÈÔËĞĞ£ºpowershell -ExecutionPolicy Bypass -File "%ROOT%build\setup_venvs.ps1"
     goto :failed
 )
 if not exist "%GPU_PY%" (
-    echo ERROR: ç¼ºå°‘ GPU ç¯å¢ƒï¼š%GPU_PY%
-    echo        è¯·å…ˆè¿è¡Œï¼špowershell -ExecutionPolicy Bypass -File "%ROOT%build\setup_venvs.ps1"
+    echo ERROR: È±ÉÙ GPU »·¾³£º%GPU_PY%
+    echo        ÇëÏÈÔËĞĞ£ºpowershell -ExecutionPolicy Bypass -File "%ROOT%build\setup_venvs.ps1"
     goto :failed
 )
 if not exist "%ROOT%models\PP-OCRv5_server_det" (
-    echo ERROR: ç¼ºå°‘æ£€æµ‹æ¨¡å‹ models\PP-OCRv5_server_det
+    echo ERROR: È±ÉÙ¼ì²âÄ£ĞÍ models\PP-OCRv5_server_det
     goto :failed
 )
 if not exist "%ROOT%models\PP-OCRv5_server_rec" (
-    echo ERROR: ç¼ºå°‘è¯†åˆ«æ¨¡å‹ models\PP-OCRv5_server_rec
+    echo ERROR: È±ÉÙÊ¶±ğÄ£ĞÍ models\PP-OCRv5_server_rec
     goto :failed
 )
 
-echo ç¯å¢ƒæ£€æŸ¥ OKã€‚
+echo »·¾³¼ì²é OK¡£
 echo.
 
 rem ================================================================
-echo [1/6] æ¸…ç†ä¸´æ—¶æ„å»ºç›®å½•...
+echo [1/6] ÇåÀíÁÙÊ±¹¹½¨Ä¿Â¼...
 rem ================================================================
 
 if exist "%GUI_DIST%" rmdir /s /q "%GUI_DIST%"
@@ -68,48 +68,48 @@ if exist "%CPU_BUILD%" rmdir /s /q "%CPU_BUILD%"
 if exist "%GPU_DIST%" rmdir /s /q "%GPU_DIST%"
 if exist "%GPU_BUILD%" rmdir /s /q "%GPU_BUILD%"
 
-echo æ¸…ç† OKã€‚
+echo ÇåÀí OK¡£
 echo.
 
 rem ================================================================
-echo [2/6] æ„å»º CPU å¼•æ“...
+echo [2/6] ¹¹½¨ CPU ÒıÇæ...
 rem ================================================================
 "%CPU_PY%" -m PyInstaller "%CPU_SPEC%" --noconfirm --clean ^
     --distpath "%CPU_DIST%" --workpath "%CPU_BUILD%"
 if errorlevel 1 goto :failed
 if not exist "%CPU_DIST%\DeepSeekOCR_CPU\DeepSeekOCR_CPU.exe" goto :missing
-echo CPU å¼•æ“æ„å»º OKã€‚
+echo CPU ÒıÇæ¹¹½¨ OK¡£
 echo.
 
 rem ================================================================
-echo [3/6] æ„å»º GPU å¼•æ“ï¼ˆcu129ï¼Œ20/30/40/50 ç³»ï¼‰...
+echo [3/6] ¹¹½¨ GPU ÒıÇæ£¨cu129£¬20/30/40/50 Ïµ£©...
 rem ================================================================
 "%GPU_PY%" -m PyInstaller "%GPU_SPEC%" --noconfirm --clean ^
     --distpath "%GPU_DIST%" --workpath "%GPU_BUILD%"
 if errorlevel 1 goto :failed
 if not exist "%GPU_DIST%\DeepSeekOCR_GPU\DeepSeekOCR_GPU.exe" goto :missing
-echo GPU å¼•æ“æ„å»º OKã€‚
+echo GPU ÒıÇæ¹¹½¨ OK¡£
 echo.
 
 rem ================================================================
-echo [4/6] æ„å»ºå›¾å½¢ç•Œé¢ GUI...
+echo [4/6] ¹¹½¨Í¼ĞÎ½çÃæ GUI...
 rem ================================================================
 "%CPU_PY%" -m PyInstaller "%GUI_SPEC%" --noconfirm --clean ^
     --distpath "%GUI_DIST%" --workpath "%GUI_BUILD%"
 if errorlevel 1 goto :failed
 if not exist "%GUI_DIST%\DeepSeekOCR\DeepSeekOCR.exe" goto :missing
-echo GUI æ„å»º OKã€‚
+echo GUI ¹¹½¨ OK¡£
 echo.
 
 rem ================================================================
-echo [5/6] ç»„è£…æœ€ç»ˆå‘è¡Œç›®å½•...
+echo [5/6] ×é×°×îÖÕ·¢ĞĞÄ¿Â¼...
 rem ================================================================
 
 if exist "%FINAL_DIST%" rmdir /s /q "%FINAL_DIST%"
 
 xcopy "%GUI_DIST%\DeepSeekOCR" "%FINAL_DIST%" /E /I /H /Y >nul
 if errorlevel 1 (
-    echo ERROR: å¤åˆ¶ GUI å¤±è´¥ã€‚
+    echo ERROR: ¸´ÖÆ GUI Ê§°Ü¡£
     goto :failed
 )
 
@@ -120,24 +120,24 @@ xcopy "%GPU_DIST%\DeepSeekOCR_GPU" "%FINAL_DIST%\_internal\engine_gpu" /E /I /H 
 if errorlevel 1 goto :failed
 
 if not exist "%FINAL_DIST%\DeepSeekOCR.exe" (
-    echo ERROR: æœ€ç»ˆ GUI ä¸»ç¨‹åºç¼ºå¤±ã€‚
+    echo ERROR: ×îÖÕ GUI Ö÷³ÌĞòÈ±Ê§¡£
     goto :failed
 )
 if not exist "%FINAL_DIST%\_internal\engine_cpu\DeepSeekOCR_CPU.exe" (
-    echo ERROR: æœ€ç»ˆ CPU å¼•æ“ç¼ºå¤±ã€‚
+    echo ERROR: ×îÖÕ CPU ÒıÇæÈ±Ê§¡£
     goto :failed
 )
 if not exist "%FINAL_DIST%\_internal\engine_gpu\DeepSeekOCR_GPU.exe" (
-    echo ERROR: æœ€ç»ˆ GPU å¼•æ“ç¼ºå¤±ã€‚
+    echo ERROR: ×îÖÕ GPU ÒıÇæÈ±Ê§¡£
     goto :failed
 )
 
-echo æœ€ç»ˆå‘è¡Œç›®å½•ï¼š
+echo ×îÖÕ·¢ĞĞÄ¿Â¼£º
 echo   %FINAL_DIST%
 echo.
 
 rem ================================================================
-echo [6/6] æ„å»º Inno Setup å®‰è£…åŒ…...
+echo [6/6] ¹¹½¨ Inno Setup °²×°°ü...
 rem ================================================================
 
 set "ISCC="
@@ -150,47 +150,47 @@ if not defined ISCC if exist "%ProgramFiles%\Inno Setup 6\ISCC.exe" set "ISCC=%P
 if not defined ISCC if exist "%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" set "ISCC=%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe"
 
 if not defined ISCC (
-    echo WARNING: æœªæ‰¾åˆ° Inno Setup ç¼–è¯‘å™¨ ISCC.exeï¼Œè·³è¿‡å®‰è£…åŒ…æ„å»ºã€‚
-    echo         æœ€ç»ˆåº”ç”¨ç›®å½•ï¼š%FINAL_DIST%
+    echo WARNING: Î´ÕÒµ½ Inno Setup ±àÒëÆ÷ ISCC.exe£¬Ìø¹ı°²×°°ü¹¹½¨¡£
+    echo         ×îÖÕÓ¦ÓÃÄ¿Â¼£º%FINAL_DIST%
     goto :success
 )
 
 if not exist "%ROOT%installer\DeepSeekOCR.iss" (
-    echo WARNING: ç¼ºå°‘ installer\DeepSeekOCR.issï¼Œè·³è¿‡å®‰è£…åŒ…æ„å»ºã€‚
-    echo         æœ€ç»ˆåº”ç”¨ç›®å½•ï¼š%FINAL_DIST%
+    echo WARNING: È±ÉÙ installer\DeepSeekOCR.iss£¬Ìø¹ı°²×°°ü¹¹½¨¡£
+    echo         ×îÖÕÓ¦ÓÃÄ¿Â¼£º%FINAL_DIST%
     goto :success
 )
 
 "%ISCC%" "%ROOT%installer\DeepSeekOCR.iss"
 if errorlevel 1 (
-    echo ERROR: Inno Setup æ„å»ºå¤±è´¥ã€‚
+    echo ERROR: Inno Setup ¹¹½¨Ê§°Ü¡£
     goto :failed
 )
 
 echo.
 echo ================================================================
-echo  æ„å»ºå®Œæˆ
+echo  ¹¹½¨Íê³É
 echo ================================================================
-echo  æœ€ç»ˆåº”ç”¨ç›®å½•ï¼š%FINAL_DIST%
-echo  å®‰è£…åŒ…ï¼š%ROOT%output\installer
+echo  ×îÖÕÓ¦ÓÃÄ¿Â¼£º%FINAL_DIST%
+echo  °²×°°ü£º%ROOT%output\installer
 echo.
 goto :success
 
 :missing
-echo ERROR: æ„å»ºäº§ç‰©ç¼ºå¤±ã€‚
+echo ERROR: ¹¹½¨²úÎïÈ±Ê§¡£
 goto :failed
 
 :failed
 echo.
 echo ================================================================
-echo  æ„å»ºå¤±è´¥
+echo  ¹¹½¨Ê§°Ü
 echo ================================================================
 echo.
 pause
 exit /b 1
 
 :success
-echo æ„å»ºæµç¨‹ç»“æŸã€‚
+echo ¹¹½¨Á÷³Ì½áÊø¡£
 pause
 endlocal
 exit /b 0

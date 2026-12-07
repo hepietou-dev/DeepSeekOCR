@@ -1,0 +1,2 @@
+# cmd 批处理必须是 CRLF + 系统 ANSI 代码页编码，Git 不做任何换行转换
+build/build_all.bat -text

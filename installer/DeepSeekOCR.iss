@@ -2,7 +2,7 @@
 ; 先运行 build\build_all.bat 生成 output\dist\DeepSeekOCR，再编译本脚本。
 
 #define MyAppName "DeepSeek OCR"
-#define MyAppVersion "2.0.1"
+#define MyAppVersion "2.0.2"
 #define MyAppPublisher "DeepSeek OCR Project"
 #define MyAppExeName "DeepSeekOCR.exe"
 #define MyAppId "{{0078BBD2-D025-4014-82E8-B0EA3098B224}}"

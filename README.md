@@ -1,4 +1,4 @@
-# DeepSeek OCR v2.0.1
+# DeepSeek OCR v2.0.2
 
 将**扫描 PDF** 转换为**可搜索 PDF** 的 Windows 桌面工具。基于 PaddleOCR（PP-OCRv5）识别 + DeepSeek 单字符级校对 + PyMuPDF 写入隐形文字层，可实时显示处理进度与逐页统计，并按需输出 TXT / JSON。
 
@@ -96,7 +96,7 @@ venv-gpu\Scripts\python.exe engines\entry_gpu.py in.pdf out.pdf --device gpu:0 -
 ## 六、打包与安装
 
 > 本仓库不含 `output/` 编译产物（约 7.4GB，Git 不跟踪）。如需成品，请按下方步骤自行打包，
-> 产物位于 `output\dist\DeepSeekOCR\DeepSeekOCR.exe` 与 `output\installer\DeepSeekOCR_Setup_v2.0.1.exe`。
+> 产物位于 `output\dist\DeepSeekOCR\DeepSeekOCR.exe` 与 `output\installer\DeepSeekOCR_Setup_v2.0.2.exe`。
 
 ```bat
 cd DeepSeekOCR_v2
@@ -105,7 +105,7 @@ build\build_all.bat
 
 产物：
 - 可运行目录：`output\dist\DeepSeekOCR\DeepSeekOCR.exe`
-- 安装包：`output\installer\DeepSeekOCR_Setup_v2.0.1.exe`（约 2.35 GB，安装后约 5.2 GB）
+- 安装包：`output\installer\DeepSeekOCR_Setup_v2.0.2.exe`（约 2.35 GB，安装后约 5.2 GB）
 
 > 安装过程需要管理员权限（写入 Program Files）；**程序运行本身不需要管理员权限**。
 > 卸载会删除安装目录，但保留 `%LOCALAPPDATA%\DeepSeekOCR` 下的个人配置与缓存。

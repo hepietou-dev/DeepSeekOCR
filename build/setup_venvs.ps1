@@ -30,11 +30,14 @@ Write-Host "[+] 安装 PaddleOCR / PaddleX / PyMuPDF / PyInstaller..."
 & $gpuPy -m pip install "paddleocr==3.7.0" "paddlex==3.7.2" "pymupdf" "pyinstaller" "pillow" | Out-Host
 
 # ------------------------------------------------------------
-# 2) CPU 环境：官方 paddlepaddle 3.3.1 @ cpu（集显/无驱动兜底）
+# 2) CPU 环境：官方 paddlepaddle 3.2.2 @ cpu（集显/无驱动兜底）
+#    不能用 3.3.1：它在 CPU 上走 oneDNN + 新执行器会直接崩
+#    （ConvertPirAttribute2RuntimeAttribute not support [pir::ArrayAttribute<pir::DoubleAttribute>]），
+#    3.2.2 同一模型可正常跑，且 oneDNN 生效（关掉 oneDNN 单页要 2 分钟以上）。
 # ------------------------------------------------------------
 $cpuPy = New-OCRVenv "venv-cpu"
 Write-Host "[+] 安装 CPU 版 PaddlePaddle..."
-& $cpuPy -m pip install "paddlepaddle==3.3.1" `
+& $cpuPy -m pip install "paddlepaddle==3.2.2" `
     -i https://www.paddlepaddle.org.cn/packages/stable/cpu/ | Out-Host
 Write-Host "[+] 安装 PaddleOCR / PaddleX / PyMuPDF / PyInstaller..."
 & $cpuPy -m pip install "paddleocr==3.7.0" "paddlex==3.7.2" "pymupdf" "pyinstaller" "pillow" | Out-Host

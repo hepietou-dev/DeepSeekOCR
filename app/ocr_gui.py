@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-DeepSeek OCR 图形界面（v2.0.1 批量版）。
+DeepSeek OCR 图形界面（v2.0.2 批量版）。
 
 职责：
   - 多选 PDF，按列表顺序逐个处理；
@@ -101,7 +101,7 @@ def format_duration(seconds: float) -> str:
 class OCRGUI:
     def __init__(self, root):
         self.root = root
-        self.root.title("DeepSeek OCR - Searchable PDF (v2.0.1)")
+        self.root.title("DeepSeek OCR - Searchable PDF (v2.0.2)")
         self.root.minsize(1000, 760)
 
         self.log_queue = queue.Queue()
@@ -349,7 +349,7 @@ class OCRGUI:
             anchor="w", fill="#dbeafe", font=("Microsoft YaHei UI", 10),
         )
         canvas.create_text(
-            width - 20, 22, text="v2.0.1", anchor="e", fill="#c7d2fe",
+            width - 20, 22, text="v2.0.2", anchor="e", fill="#c7d2fe",
             font=("Microsoft YaHei UI", 9, "bold"),
         )
 
@@ -1181,8 +1181,13 @@ class OCRGUI:
     def _build_jobs(self, out_dir: Path):
         jobs = []
         used = set()
+        # Windows 单个路径上限 260 字符，引擎派生的 .ocr.json 比 .pdf 还长 5 个字符。
+        # Anna's Archive 这类超长文件名若不截断，PDF 保存会直接失败（识别完却无产物）。
+        max_base = 255 - len(str(out_dir)) - 12
         for src in self.files:
             base = src.stem + "_OCR"
+            if len(base) > max_base:
+                base = src.stem[: max(1, max_base - 4)] + "_OCR"
             out = out_dir / f"{base}.pdf"
             n = 2
             while str(out.resolve()).lower() in used or out.resolve() == src.resolve():
